@@ -1,0 +1,288 @@
+[
+  {
+    "id": 1,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#latedelivery",
+    "author": "dan",
+    "hash": "abc123def456abc123def456abc123def456abc123def456abc123def456abcd",
+    "displayName": "Late Delivery and Penalty",
+    "version": "1.0.0",
+    "description": "A clause that defines penalties for late delivery of goods",
+    "license": "Apache-2.0",
+    "keywords": ["late", "delivery", "penalty"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "clause",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "LatePenaltyClause"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Late Delivery and Penalty. In case of delayed delivery, penalty of {{penaltyPercentage}}% per {{penaltyDuration}} applies."
+    },
+    "logic": null,
+    "sampleRequest": {
+      "$class": "io.clause.latedeliveryandpenalty@0.1.0.LateDeliveryAndPenaltyRequest",
+      "forceMajeure": false,
+      "agreedDelivery": "2024-01-01T00:00:00Z",
+      "deliveredAt": "2024-01-10T00:00:00Z",
+      "goodsValue": 1000.0
+    }
+  },
+  {
+    "id": 2,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#helloworld",
+    "author": "niall",
+    "hash": "789012fed789012fed789012fed789012fed789012fed789012fed789012fedc",
+    "displayName": "Hello World",
+    "version": "0.1.0",
+    "description": "A simple hello world template",
+    "license": "Apache-2.0",
+    "keywords": ["hello", "test"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "HelloWorld"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Hello {{name}}!"
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 3,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#copyright-license",
+    "author": "matt",
+    "hash": "cd41223f3f41e4e92e2e8c82fd1e0c0cd41223f3f41e4e92e2e8c82fd1e0c0cd",
+    "displayName": "Copyright License",
+    "version": "1.2.0",
+    "description": "Grant of copyright license from licensor to licensee for a specified work",
+    "license": "Apache-2.0",
+    "keywords": ["copyright", "license", "ip"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "CopyrightLicense"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Licensor {{licensor}} grants to Licensee {{licensee}} a non-exclusive license to the Work titled {{workTitle}} for {{duration}}."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 4,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#fixed-rate-loan",
+    "author": "jerome",
+    "hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+    "displayName": "Fixed Rate Loan",
+    "version": "2.0.1",
+    "description": "Fixed-rate loan agreement with scheduled repayments",
+    "license": "Apache-2.0",
+    "keywords": ["loan", "finance", "fixed-rate"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "FixedRateLoan"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Principal {{principal}} at {{annualRate}}% APR for {{termMonths}} months."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 5,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#nda-mutual",
+    "author": "sanket",
+    "hash": "f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8",
+    "displayName": "Mutual NDA",
+    "version": "1.1.0",
+    "description": "Mutual non-disclosure agreement between two parties",
+    "license": "Apache-2.0",
+    "keywords": ["nda", "confidentiality"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "MutualNDA"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Between {{partyA}} and {{partyB}}, confidentiality applies for {{termYears}} years from {{effectiveDate}}."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 6,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#saas-subscription",
+    "author": "alex",
+    "hash": "11223344556677881122334455667788112233445566778811223344556677ff",
+    "displayName": "SaaS Subscription",
+    "version": "3.0.0",
+    "description": "Annual SaaS subscription with auto-renewal",
+    "license": "Apache-2.0",
+    "keywords": ["saas", "subscription", "billing"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "SaasSubscription"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "{{customer}} subscribes to {{plan}} at {{monthlyFee}}/month billed annually."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 7,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#employment-offer",
+    "author": "priya",
+    "hash": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+    "displayName": "Employment Offer",
+    "version": "1.4.0",
+    "description": "Standard full-time employment offer letter",
+    "license": "Apache-2.0",
+    "keywords": ["employment", "hr", "offer"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "EmploymentOffer"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Offer to {{candidate}} for role {{position}} at base {{salary}}, start date {{startDate}}."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 8,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#purchase-order",
+    "author": "dan",
+    "hash": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe",
+    "displayName": "Purchase Order",
+    "version": "2.2.0",
+    "description": "Commercial purchase order for goods or services",
+    "license": "Apache-2.0",
+    "keywords": ["purchase", "order", "procurement"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "PurchaseOrder"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "PO {{poNumber}} from {{buyer}} to {{seller}} for {{quantity}} units of {{sku}} at {{unitPrice}}."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 9,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#rental-residential",
+    "author": "elena",
+    "hash": "0011223344556677001122334455667700112233445566770011223344556677",
+    "displayName": "Residential Rental Agreement",
+    "version": "1.0.0",
+    "description": "Fixed-term residential rental agreement with monthly rent",
+    "license": "Apache-2.0",
+    "keywords": ["rental", "lease", "residential"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "ResidentialRental"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Landlord {{landlord}} leases {{address}} to Tenant {{tenant}} for {{monthlyRent}} per month, term {{termMonths}} months."
+    },
+    "logic": null,
+    "sampleRequest": null
+  },
+  {
+    "id": 10,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Template#service-agreement",
+    "author": "matt",
+    "hash": "7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e",
+    "displayName": "Professional Services Agreement",
+    "version": "1.5.0",
+    "description": "Scope-of-work-based professional services engagement",
+    "license": "Apache-2.0",
+    "keywords": ["services", "consulting", "sow"],
+    "metadata": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateMetadata",
+      "runtime": "typescript",
+      "template": "contract",
+      "cicero": "0.25.x"
+    },
+    "logo": null,
+    "templateModel": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateModel",
+      "typeName": "ServicesAgreement"
+    },
+    "text": {
+      "$class": "org.accordproject.protocol@1.0.0.TemplateText",
+      "templateMark": "Provider {{provider}} delivers services under SOW {{sowRef}} to Client {{client}} at {{rateHourly}}/hr, cap {{feeCap}}."
+    },
+    "logic": null,
+    "sampleRequest": null
+  }
+]
