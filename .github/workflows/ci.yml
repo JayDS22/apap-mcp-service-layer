@@ -39,6 +39,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Build
+        run: npm run build
+
       - name: Run unit tests with coverage
         run: npm run test:unit
         env:
@@ -60,3 +63,28 @@ jobs:
         with:
           name: coverage-report
           path: coverage/
+
+  stdio-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: CLI --help exits 0
+        run: node dist/bin/apap-mcp.js --help
+
+      - name: CLI --version exits 0
+        run: node dist/bin/apap-mcp.js --version
+
+      - name: Stdio integration test (memory mode, no Postgres required)
+        run: npx vitest run __tests__/integration/stdio-memory.test.ts
