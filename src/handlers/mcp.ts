@@ -7,16 +7,9 @@ import * as crypto from 'crypto';
 import { z } from 'zod';
 
 import type { Database } from '../db/client.js';
-import {
-  listTemplates,
-  getTemplateById,
-  listAgreements,
-  getAgreementById,
-  convertAgreement,
-  triggerAgreement,
-  ServiceError,
-} from '../services/index.js';
+import { ServiceError } from '../services/index.js';
 import { createLogger } from '../middleware/logging.js';
+import { createPostgresDataSource, type DataSource } from '../data/dataSource.js';
 
 const logger = createLogger('mcp-handler');
 
@@ -28,11 +21,11 @@ const sseTransports: Record<string, SSEServerTransport> = {};
 /**
  * Build the McpServer with all tool and resource registrations.
  *
- * This is where the refactor lives: every handler calls the shared service
- * layer directly instead of looping back through makeApiRequest -> fetch ->
- * Express -> handler -> DB. The internal HTTP round-trip is gone.
+ * Accepts a DataSource so the same server runs against Postgres (production),
+ * an in-memory seed (Claude Desktop npx install), or any future backend.
+ * Tool handlers never see the raw db handle.
  */
-function createMcpServer(db: Database): McpServer {
+export function createMcpServer(ds: DataSource): McpServer {
   const server = new McpServer(
     { name: 'apap-mcp-server', version: '1.0.0' },
     { capabilities: { logging: {} } },
@@ -40,9 +33,8 @@ function createMcpServer(db: Database): McpServer {
 
   // -- Resources --
 
-  // List all templates
-  server.resource('templates', 'apap://templates', async (uri: URL) => {
-    const templates = await listTemplates(db);
+  server.resource('templates', 'apap://templates', async () => {
+    const templates = await ds.listTemplates();
     return {
       contents: templates.map((t) => ({
         uri: `apap://templates/${t.id}`,
@@ -52,24 +44,22 @@ function createMcpServer(db: Database): McpServer {
     };
   });
 
-  // List all agreements
-  server.resource('agreements', 'apap://agreements', async (uri: URL) => {
-    const agreements = await listAgreements(db);
+  server.resource('agreements', 'apap://agreements', async () => {
+    const agreements = await ds.listAgreements();
     return {
       contents: agreements.map((a) => ({
         uri: `apap://agreements/${a.id}`,
         mimeType: 'application/json' as const,
-        text: JSON.stringify({ ...a.data as object, $identifier: a.id }, null, 2),
+        text: JSON.stringify({ ...(a.data as object), $identifier: a.id }, null, 2),
       })),
     };
   });
 
-  // Parameterized agreement resource
   server.resource(
     'agreement',
     new ResourceTemplate('apap://agreements/{agreementId}', {
       list: async () => {
-        const agreements = await listAgreements(db);
+        const agreements = await ds.listAgreements();
         return {
           resources: agreements.map((a) => ({
             name: `agreement-${a.id}`,
@@ -81,7 +71,7 @@ function createMcpServer(db: Database): McpServer {
     async (uri: URL, variables: Record<string, string | string[]>) => {
       const rawId = Array.isArray(variables.agreementId) ? variables.agreementId[0] : variables.agreementId;
       const id = parseInt(rawId, 10);
-      const agreement = await getAgreementById(db, id);
+      const agreement = await ds.getAgreementById(id);
       return {
         contents: [
           {
@@ -94,12 +84,11 @@ function createMcpServer(db: Database): McpServer {
     },
   );
 
-  // Parameterized template resource
   server.resource(
     'template',
     new ResourceTemplate('apap://templates/{templateId}', {
       list: async () => {
-        const templates = await listTemplates(db);
+        const templates = await ds.listTemplates();
         return {
           resources: templates.map((t) => ({
             name: `template-${t.id}`,
@@ -111,7 +100,7 @@ function createMcpServer(db: Database): McpServer {
     async (uri: URL, variables: Record<string, string | string[]>) => {
       const rawId = Array.isArray(variables.templateId) ? variables.templateId[0] : variables.templateId;
       const id = parseInt(rawId, 10);
-      const template = await getTemplateById(db, id);
+      const template = await ds.getTemplateById(id);
       return {
         contents: [
           {
@@ -126,7 +115,65 @@ function createMcpServer(db: Database): McpServer {
 
   // -- Tools --
 
-  // Convert agreement to HTML or Markdown
+  server.tool(
+    'listAgreements',
+    'List all agreements in the connected APAP instance. Returns an array of agreement summaries (id, uri, status, parties).',
+    {},
+    {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    async (): Promise<CallToolResult> => {
+      const start = Date.now();
+      try {
+        const agreements = await ds.listAgreements();
+        const summaries = agreements.map((a) => ({
+          id: a.id,
+          uri: a.uri,
+          agreementStatus: a.agreementStatus,
+          template: a.template,
+          agreementParties: a.agreementParties,
+        }));
+        logger.info({ tool: 'listAgreements', count: summaries.length, durationMs: Date.now() - start }, 'Tool executed');
+        return { content: [{ type: 'text', text: JSON.stringify(summaries) }] };
+      } catch (err) {
+        return handleToolError(err, 'listAgreements');
+      }
+    },
+  );
+
+  server.tool(
+    'listTemplates',
+    'List all Accord Project templates available. Returns an array of template summaries (id, uri, displayName, version, description).',
+    {},
+    {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    async (): Promise<CallToolResult> => {
+      const start = Date.now();
+      try {
+        const templates = await ds.listTemplates();
+        const summaries = templates.map((t) => ({
+          id: t.id,
+          uri: t.uri,
+          displayName: t.displayName,
+          version: t.version,
+          description: t.description,
+          keywords: t.keywords,
+        }));
+        logger.info({ tool: 'listTemplates', count: summaries.length, durationMs: Date.now() - start }, 'Tool executed');
+        return { content: [{ type: 'text', text: JSON.stringify(summaries) }] };
+      } catch (err) {
+        return handleToolError(err, 'listTemplates');
+      }
+    },
+  );
+
   server.tool(
     'convert-agreement-to-format',
     'Converts an existing agreement to an output format',
@@ -135,7 +182,7 @@ function createMcpServer(db: Database): McpServer {
       const start = Date.now();
       try {
         const id = parseInt(agreementId, 10);
-        const text = await convertAgreement(db, id, format);
+        const text = await ds.convertAgreement(id, format);
         logger.info({ tool: 'convert-agreement-to-format', agreementId, format, durationMs: Date.now() - start }, 'Tool executed');
         return { content: [{ type: 'text', text }] };
       } catch (err) {
@@ -144,7 +191,6 @@ function createMcpServer(db: Database): McpServer {
     },
   );
 
-  // Trigger agreement logic
   server.tool(
     'trigger-agreement',
     `Sends JSON data (as a string) to an existing agreement, evaluating the logic of the agreement against the input data.
@@ -155,7 +201,7 @@ Refer to the agreement's template model to determine which fields are required o
       const start = Date.now();
       try {
         const id = parseInt(agreementId, 10);
-        const result = await triggerAgreement(db, id, payload);
+        const result = await ds.triggerAgreement(id, payload);
         logger.info({ tool: 'trigger-agreement', agreementId, durationMs: Date.now() - start }, 'Tool executed');
         return { content: [{ type: 'text', text: JSON.stringify(result) }] };
       } catch (err) {
@@ -164,7 +210,6 @@ Refer to the agreement's template model to determine which fields are required o
     },
   );
 
-  // Get template by ID
   server.tool(
     'getTemplate',
     'Retrieve a template by ID',
@@ -179,7 +224,7 @@ Refer to the agreement's template model to determine which fields are required o
       const start = Date.now();
       try {
         const id = parseInt(templateId, 10);
-        const template = await getTemplateById(db, id);
+        const template = await ds.getTemplateById(id);
         logger.info({ tool: 'getTemplate', templateId, durationMs: Date.now() - start }, 'Tool executed');
         return { content: [{ type: 'text', text: JSON.stringify(template) }] };
       } catch (err) {
@@ -188,7 +233,6 @@ Refer to the agreement's template model to determine which fields are required o
     },
   );
 
-  // Get agreement by ID
   server.tool(
     'getAgreement',
     'Retrieve an agreement by ID',
@@ -203,7 +247,7 @@ Refer to the agreement's template model to determine which fields are required o
       const start = Date.now();
       try {
         const id = parseInt(agreementId, 10);
-        const agreement = await getAgreementById(db, id);
+        const agreement = await ds.getAgreementById(id);
         logger.info({ tool: 'getAgreement', agreementId, durationMs: Date.now() - start }, 'Tool executed');
         return { content: [{ type: 'text', text: JSON.stringify(agreement) }] };
       } catch (err) {
@@ -265,7 +309,7 @@ export function mountMcpRoutes(router: express.Router, db: Database): void {
           }
         };
 
-        const server = createMcpServer(db);
+        const server = createMcpServer(createPostgresDataSource(db));
         await server.connect(transport);
       } else {
         res.status(400).json({
@@ -331,7 +375,7 @@ export function mountMcpRoutes(router: express.Router, db: Database): void {
         delete sseTransports[sessionId];
       };
 
-      const server = createMcpServer(db);
+      const server = createMcpServer(createPostgresDataSource(db));
       await server.connect(transport);
     } catch (err) {
       logger.error({ err }, 'Error setting up SSE transport');

@@ -1,23 +1,54 @@
 {
-  "name": "apap-mcp-poc",
-  "version": "0.1.0",
-  "description": "POC: Shared service layer refactor for the APAP/MCP server (GSoC 2026, Accord Project Idea #4)",
+  "name": "@jayds22/apap-mcp",
+  "version": "0.2.0",
+  "description": "MCP server for the Accord Project / APAP agreement protocol. Installs into Claude Desktop in 30 seconds and ships with an in-memory seeded dataset.",
   "author": "Jay Guwalani <jguwalan@umd.edu>",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JayDS22/apap-mcp-poc.git"
+  },
+  "homepage": "https://github.com/JayDS22/apap-mcp-poc#readme",
+  "bugs": {
+    "url": "https://github.com/JayDS22/apap-mcp-poc/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "claude-desktop",
+    "accord-project",
+    "apap",
+    "agreement-protocol",
+    "linux-foundation",
+    "gsoc"
+  ],
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "apap-mcp": "./dist/bin/apap-mcp.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "INSTALL.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('fs').chmodSync('dist/bin/apap-mcp.js', 0o755)\"",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:unit": "vitest run --coverage __tests__/unit/",
     "test:integration": "vitest run --coverage __tests__/integration/",
+    "test:stdio": "vitest run __tests__/integration/stdio-memory.test.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "lint": "eslint src/ __tests__/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm run test:unit"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
@@ -42,5 +73,8 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

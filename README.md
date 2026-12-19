@@ -221,6 +221,24 @@ I have shipped this exact shared-service-layer pattern twice in production:
 - [GSoC 2026 Ideas](https://wiki.hyperledger.org/display/INTERN/Accord+Project+GSoC+2026+Ideas) -- Idea #4
 - [MCP Protocol Specification](https://modelcontextprotocol.io)
 
+## Install in Claude Desktop (30 seconds)
+
+See [`INSTALL.md`](./INSTALL.md) for the full walkthrough.
+
+Quick version:
+
+```json
+{
+  "mcpServers": {
+    "apap": { "command": "npx", "args": ["-y", "@jayds22/apap-mcp"] }
+  }
+}
+```
+
+Ships with 10 seeded agreements and 10 templates in memory mode, so the tools work immediately with no database setup. Postgres mode remains available via the `APAP_DATA_MODE` env var (SQLite is a Phase 2 item).
+
+Tools exposed over stdio: `listAgreements`, `listTemplates`, `getAgreement`, `getTemplate`, `convert-agreement-to-format`, `trigger-agreement`.
+
 ## License
 
 Apache-2.0

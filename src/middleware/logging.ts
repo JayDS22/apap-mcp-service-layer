@@ -9,6 +9,13 @@ function getRootLogger(): pino.Logger {
   const config = getConfig();
   const isDev = config.NODE_ENV === 'development';
 
+  // MCP stdio mode must never write to stdout (reserved for JSON-RPC frames).
+  // The stdio bin sets APAP_LOG_DESTINATION=stderr before any logger is created.
+  if (process.env.APAP_LOG_DESTINATION === 'stderr') {
+    _rootLogger = pino({ level: config.LOG_LEVEL }, pino.destination(2));
+    return _rootLogger;
+  }
+
   _rootLogger = pino({
     level: config.LOG_LEVEL,
     // pino-pretty only loads in dev so production stays on structured JSON.

@@ -1,0 +1,218 @@
+[
+  {
+    "id": 1,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#latedelivery-001",
+    "data": {
+      "$class": "io.clause.latedeliveryandpenalty@0.1.0.LatePenaltyClause",
+      "clauseId": "latedelivery-1",
+      "forceMajeure": false,
+      "penaltyDuration": { "$class": "org.accordproject.time@0.3.0.Duration", "amount": 9, "unit": "days" },
+      "penaltyPercentage": 7.0,
+      "capPercentage": 2.0,
+      "termination": { "$class": "org.accordproject.time@0.3.0.Duration", "amount": 2, "unit": "weeks" },
+      "fractionalPart": "days"
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#latedelivery",
+    "templateHash": "abc123def456abc123def456abc123def456abc123def456abc123def456abcd",
+    "state": null,
+    "agreementStatus": "DRAFT",
+    "agreementParties": [
+      { "name": "Buyer Corp", "role": "buyer" },
+      { "name": "Seller Inc", "role": "seller" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 2,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#hello-001",
+    "data": { "$class": "org.accordproject.helloworld@1.0.0.HelloWorld", "name": "World" },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#helloworld",
+    "templateHash": "789012fed789012fed789012fed789012fed789012fed789012fed789012fedc",
+    "state": null,
+    "agreementStatus": "SIGNED",
+    "agreementParties": [],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 3,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#copyright-001",
+    "data": {
+      "$class": "org.accordproject.copyright@1.0.0.CopyrightLicense",
+      "licensor": "Acme Studios",
+      "licensee": "Blue Harbor Films",
+      "workTitle": "Sunrise Over Sector 7",
+      "duration": "5 years"
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#copyright-license",
+    "templateHash": "cd41223f3f41e4e92e2e8c82fd1e0c0cd41223f3f41e4e92e2e8c82fd1e0c0cd",
+    "state": null,
+    "agreementStatus": "SIGNING",
+    "agreementParties": [
+      { "name": "Acme Studios", "role": "licensor" },
+      { "name": "Blue Harbor Films", "role": "licensee" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 4,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#loan-001",
+    "data": {
+      "$class": "org.accordproject.loan@2.0.0.FixedRateLoan",
+      "principal": 50000,
+      "annualRate": 6.5,
+      "termMonths": 60
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#fixed-rate-loan",
+    "templateHash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+    "state": null,
+    "agreementStatus": "SIGNED",
+    "agreementParties": [
+      { "name": "Community Credit Union", "role": "lender" },
+      { "name": "Priya Patel", "role": "borrower" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 5,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#nda-001",
+    "data": {
+      "$class": "org.accordproject.nda@1.1.0.MutualNDA",
+      "partyA": "Sequoia Systems",
+      "partyB": "Northstar Robotics",
+      "termYears": 3,
+      "effectiveDate": "2026-09-01"
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#nda-mutual",
+    "templateHash": "f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8d7c6b5a4f9e8",
+    "state": null,
+    "agreementStatus": "SIGNED",
+    "agreementParties": [
+      { "name": "Sequoia Systems", "role": "disclosing" },
+      { "name": "Northstar Robotics", "role": "receiving" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 6,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#saas-001",
+    "data": {
+      "$class": "org.accordproject.saas@3.0.0.SaasSubscription",
+      "customer": "Meridian Analytics",
+      "plan": "Growth",
+      "monthlyFee": 499
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#saas-subscription",
+    "templateHash": "11223344556677881122334455667788112233445566778811223344556677ff",
+    "state": null,
+    "agreementStatus": "SIGNED",
+    "agreementParties": [
+      { "name": "CloudForge Inc", "role": "provider" },
+      { "name": "Meridian Analytics", "role": "customer" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 7,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#offer-001",
+    "data": {
+      "$class": "org.accordproject.employment@1.4.0.EmploymentOffer",
+      "candidate": "Jay Guwalani",
+      "position": "Senior Engineer",
+      "salary": 185000,
+      "startDate": "2027-01-15"
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#employment-offer",
+    "templateHash": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+    "state": null,
+    "agreementStatus": "SIGNING",
+    "agreementParties": [
+      { "name": "Horizon Software", "role": "employer" },
+      { "name": "Jay Guwalani", "role": "candidate" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 8,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#po-001",
+    "data": {
+      "$class": "org.accordproject.purchase@2.2.0.PurchaseOrder",
+      "poNumber": "PO-2026-00842",
+      "buyer": "Monarch Manufacturing",
+      "seller": "Pacific Components",
+      "quantity": 1200,
+      "sku": "BRK-9900",
+      "unitPrice": 18.75
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#purchase-order",
+    "templateHash": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe",
+    "state": null,
+    "agreementStatus": "SIGNED",
+    "agreementParties": [
+      { "name": "Monarch Manufacturing", "role": "buyer" },
+      { "name": "Pacific Components", "role": "seller" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 9,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#rental-001",
+    "data": {
+      "$class": "org.accordproject.rental@1.0.0.ResidentialRental",
+      "landlord": "Miriam Chen",
+      "tenant": "Diego Alvarez",
+      "address": "842 Linden Ave, Apt 3B",
+      "monthlyRent": 2150,
+      "termMonths": 12
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#rental-residential",
+    "templateHash": "0011223344556677001122334455667700112233445566770011223344556677",
+    "state": null,
+    "agreementStatus": "DRAFT",
+    "agreementParties": [
+      { "name": "Miriam Chen", "role": "landlord" },
+      { "name": "Diego Alvarez", "role": "tenant" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  },
+  {
+    "id": 10,
+    "uri": "resource:org.accordproject.protocol@1.0.0.Agreement#services-001",
+    "data": {
+      "$class": "org.accordproject.services@1.5.0.ServicesAgreement",
+      "provider": "Keystone Consulting",
+      "client": "Riverbend Health",
+      "sowRef": "SOW-003",
+      "rateHourly": 275,
+      "feeCap": 95000
+    },
+    "template": "resource:org.accordproject.protocol@1.0.0.Template#service-agreement",
+    "templateHash": "7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e9d0c1b2a7f8e",
+    "state": null,
+    "agreementStatus": "DISPUTED",
+    "agreementParties": [
+      { "name": "Keystone Consulting", "role": "provider" },
+      { "name": "Riverbend Health", "role": "client" }
+    ],
+    "signatures": [],
+    "historyEntries": [],
+    "attachments": []
+  }
+]
