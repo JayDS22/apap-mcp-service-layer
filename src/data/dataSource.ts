@@ -29,6 +29,7 @@ import {
   AgreementConversionError,
   InvalidPayloadError,
 } from '../services/errors.js';
+import { subscriptionRegistry } from '../services/subscriptionRegistry.js';
 
 import templateFixtures from '../fixtures/templates.json' with { type: 'json' };
 import agreementFixtures from '../fixtures/agreements.json' with { type: 'json' };
@@ -120,6 +121,12 @@ export function createMemoryDataSource(): DataSource {
         triggeredAt: new Date().toISOString(),
       };
       agreement.state = newState;
+
+      // Fan out to any MCP session subscribed to this agreement's resource URI.
+      // The Postgres path notifies through agreementService; the memory path
+      // mutated state silently prior to v0.3, so stdio + Claude Desktop never
+      // saw push updates.
+      subscriptionRegistry.notify(`apap://agreements/${agreement.id}`);
 
       const incomingClass = typeof parsedObj.$class === 'string' ? parsedObj.$class : null;
       return {
