@@ -160,4 +160,57 @@ describe('stdio entry point against memory data source', () => {
     const parsed = JSON.parse(extractText(result));
     expect(parsed.error.code).toBe('AGREEMENT_NOT_FOUND');
   });
+
+  it('listAgreements emits _meta.cache_hint with ttl_s and a 16-hex etag', async () => {
+    session = await openClient();
+    const result = (await session.client.callTool({ name: 'listAgreements', arguments: {} })) as {
+      _meta?: { cache_hint?: { ttl_s?: number; etag?: string } };
+      content: Array<{ type: string; text?: string }>;
+    };
+    expect(result._meta?.cache_hint?.ttl_s).toBeGreaterThan(0);
+    expect(result._meta?.cache_hint?.etag).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it('getTemplate emits a longer ttl_s than listAgreements (templates are stabler)', async () => {
+    session = await openClient();
+    const list = (await session.client.callTool({ name: 'listAgreements', arguments: {} })) as {
+      _meta?: { cache_hint?: { ttl_s: number } };
+    };
+    const getT = (await session.client.callTool({
+      name: 'getTemplate',
+      arguments: { templateId: '1' },
+    })) as { _meta?: { cache_hint?: { ttl_s: number } } };
+    expect(getT._meta?.cache_hint?.ttl_s ?? 0).toBeGreaterThan(list._meta?.cache_hint?.ttl_s ?? 0);
+  });
+
+  it('identical getAgreement calls produce the same etag (cache is reusable)', async () => {
+    session = await openClient();
+    const a = (await session.client.callTool({
+      name: 'getAgreement',
+      arguments: { agreementId: '1' },
+    })) as { _meta?: { cache_hint?: { etag?: string } } };
+    const b = (await session.client.callTool({
+      name: 'getAgreement',
+      arguments: { agreementId: '1' },
+    })) as { _meta?: { cache_hint?: { etag?: string } } };
+    expect(a._meta?.cache_hint?.etag).toBeDefined();
+    expect(a._meta?.cache_hint?.etag).toBe(b._meta?.cache_hint?.etag);
+  });
+
+  it('trigger-agreement emits _meta.invalidate for the agreement URI and the list', async () => {
+    session = await openClient();
+    const payload = JSON.stringify({
+      $class: 'io.clause.latedeliveryandpenalty@0.1.0.LateDeliveryAndPenaltyRequest',
+      forceMajeure: false,
+      agreedDelivery: '2024-01-01T00:00:00Z',
+      deliveredAt: '2024-01-10T00:00:00Z',
+      goodsValue: 1000.0,
+    });
+    const result = (await session.client.callTool({
+      name: 'trigger-agreement',
+      arguments: { agreementId: '1', payload },
+    })) as { _meta?: { invalidate?: string[] } };
+    expect(result._meta?.invalidate).toContain('apap://agreements/1');
+    expect(result._meta?.invalidate).toContain('apap://agreements');
+  });
 });
