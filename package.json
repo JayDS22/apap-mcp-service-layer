@@ -1,12 +1,12 @@
 {
   "name": "@jayds22/apap-mcp",
-  "version": "0.2.1",
-  "description": "MCP server for the Accord Project / APAP agreement protocol. Installs into Claude Desktop in 30 seconds and ships with an in-memory seeded dataset.",
+  "version": "0.3.0",
+  "description": "MCP server for the Accord Project / APAP agreement protocol. Installs into Claude Desktop in 30 seconds, ships with an in-memory seeded dataset, and exposes native MCP subscriptions plus per-tool cache hints.",
   "author": "Jay Guwalani <jguwalan@umd.edu>",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JayDS22/apap-mcp-service-layer.git"
+    "url": "https://github.com/JayDS22/apap-mcp-service-layer.git"
   },
   "homepage": "https://github.com/JayDS22/apap-mcp-service-layer#readme",
   "bugs": {
