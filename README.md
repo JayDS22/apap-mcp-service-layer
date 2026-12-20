@@ -2,6 +2,25 @@
 
 **[Accord Project](https://accordproject.org) | Idea #4 -- Hardening the APAP/MCP Server**
 
+## What's new in 0.3
+
+- **MCP subscriptions, end-to-end on every backend.** `subscriptions/listen` (SEP-2575, 2026-07-28 RC) now fans out on the memory DataSource as well as Postgres. A subscribed client receives `notifications/resources/updated` on every `triggerAgreement` state transition. See [docs/adr/0003-subscriptions-and-cache-hints.md](docs/adr/0003-subscriptions-and-cache-hints.md).
+- **Per-tool cache hints with deterministic etags.** Read tools (`listAgreements`, `listTemplates`, `getAgreement`, `getTemplate`) return `_meta.cache_hint: { ttl_s, etag }`. Write tool (`trigger-agreement`) returns `_meta.invalidate: [uri]`. Agent clients can key an in-conversation cache without a schema change.
+- Install line stays the same; pin to `0.3.0` for the new features:
+
+  ```json
+  {
+    "mcpServers": {
+      "apap": { "command": "npx", "args": ["-y", "@jayds22/apap-mcp@0.3.0"] }
+    }
+  }
+  ```
+
+- Scripted demos: `npx tsx demo/subscriptions.ts` and `npx tsx demo/cache-hints.ts` (see [DEMO.md](DEMO.md)).
+- Tests: 106 passing, services coverage 98.93%.
+
+---
+
 This is a working proof-of-concept for the core architectural change proposed in my GSoC application: eliminating the internal HTTP loop in the APAP Reference Implementation's MCP handler by introducing a shared service layer that both MCP tools and REST routes consume directly.
 
 **Author:** Jay Guwalani -- Research Scientist @ University of Maryland, College Park
@@ -98,8 +117,8 @@ src/
 **Docker (30 seconds):**
 
 ```bash
-git clone https://github.com/JayDS22/apap-mcp-poc.git
-cd apap-mcp-poc
+git clone https://github.com/JayDS22/apap-mcp-service-layer.git
+cd apap-mcp-service-layer
 docker compose up
 ```
 
