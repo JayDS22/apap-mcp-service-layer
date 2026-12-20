@@ -41,6 +41,36 @@ export const CACHE_HINTS = {
   agreementItem: CACHE_AGREEMENT_ITEM,
 } as const;
 
+/**
+ * Tool-level cache hints emitted on CallToolResult._meta.cache_hint.
+ *
+ * SEP-2549 defines cache hints on resource contents[]; the tool-call surface
+ * is a separate but equally hot repeat-read surface for agent clients. We
+ * expose `ttl_s` (seconds, matches the brief's spec and is easier for agents
+ * than ms) and an `etag` computed deterministically from the payload. Write
+ * tools emit `_meta.invalidate: [uri]` so subscribers drop stale entries.
+ *
+ * TTLs are shorter than the resource-level defaults because tool responses
+ * carry the summary shape (list of agreement summaries, not the full row);
+ * the summary mutates more frequently in practice.
+ */
+export const TOOL_CACHE_HINTS = {
+  listTemplates: { ttl_s: 60 },
+  getTemplate: { ttl_s: 300 },
+  listAgreements: { ttl_s: 30 },
+  getAgreement: { ttl_s: 10 },
+} as const;
+
+/**
+ * 16-hex-char SHA-256 prefix of the JSON-serialized payload. Deterministic;
+ * collision-safe at the scale this server handles (tens of thousands of
+ * agreements, not web-scale content).
+ */
+export function computeEtag(payload: unknown): string {
+  const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
+}
+
 // Concerto-typed-context hint exposed via MCP InitializeResult.instructions.
 // Tells the model that response payloads are Concerto-serialized objects so it
 // can interpret `$class` discriminators directly, per accordproject/apap#185.
@@ -279,8 +309,12 @@ export function createMcpServer(ds: DataSource, getSessionId: () => string): Mcp
           template: a.template,
           agreementParties: a.agreementParties,
         }));
+        const text = JSON.stringify(summaries);
         logger.info({ tool: 'listAgreements', count: summaries.length, durationMs: Date.now() - start }, 'Tool executed');
-        return { content: [{ type: 'text', text: JSON.stringify(summaries) }] };
+        return {
+          content: [{ type: 'text', text }],
+          _meta: { cache_hint: { ttl_s: TOOL_CACHE_HINTS.listAgreements.ttl_s, etag: computeEtag(text) } },
+        };
       } catch (err) {
         return handleToolError(err, 'listAgreements');
       }
@@ -309,8 +343,12 @@ export function createMcpServer(ds: DataSource, getSessionId: () => string): Mcp
           description: t.description,
           keywords: t.keywords,
         }));
+        const text = JSON.stringify(summaries);
         logger.info({ tool: 'listTemplates', count: summaries.length, durationMs: Date.now() - start }, 'Tool executed');
-        return { content: [{ type: 'text', text: JSON.stringify(summaries) }] };
+        return {
+          content: [{ type: 'text', text }],
+          _meta: { cache_hint: { ttl_s: TOOL_CACHE_HINTS.listTemplates.ttl_s, etag: computeEtag(text) } },
+        };
       } catch (err) {
         return handleToolError(err, 'listTemplates');
       }
@@ -348,7 +386,14 @@ Refer to the agreement's template model to determine which fields are required o
         const id = parseInt(agreementId, 10);
         const result = await ds.triggerAgreement(id, payload);
         logger.info({ tool: 'trigger-agreement', agreementId, durationMs: Date.now() - start }, 'Tool executed');
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        // Write-path invalidation. The agreement resource URI changed state;
+        // any client caching the per-id getAgreement response or the
+        // agreement list should drop those entries. List URI is included so
+        // summary caches drop too.
+        return {
+          content: [{ type: 'text', text: JSON.stringify(result) }],
+          _meta: { invalidate: [`apap://agreements/${id}`, 'apap://agreements'] },
+        };
       } catch (err) {
         return handleToolError(err, 'trigger-agreement');
       }
@@ -371,8 +416,12 @@ Refer to the agreement's template model to determine which fields are required o
       try {
         const id = parseInt(templateId, 10);
         const template = await ds.getTemplateById(id);
+        const text = JSON.stringify(template);
         logger.info({ tool: 'getTemplate', templateId, durationMs: Date.now() - start }, 'Tool executed');
-        return { content: [{ type: 'text', text: JSON.stringify(template) }] };
+        return {
+          content: [{ type: 'text', text }],
+          _meta: { cache_hint: { ttl_s: TOOL_CACHE_HINTS.getTemplate.ttl_s, etag: computeEtag(text) } },
+        };
       } catch (err) {
         return handleToolError(err, 'getTemplate');
       }
@@ -395,8 +444,12 @@ Refer to the agreement's template model to determine which fields are required o
       try {
         const id = parseInt(agreementId, 10);
         const agreement = await ds.getAgreementById(id);
+        const text = JSON.stringify(agreement);
         logger.info({ tool: 'getAgreement', agreementId, durationMs: Date.now() - start }, 'Tool executed');
-        return { content: [{ type: 'text', text: JSON.stringify(agreement) }] };
+        return {
+          content: [{ type: 'text', text }],
+          _meta: { cache_hint: { ttl_s: TOOL_CACHE_HINTS.getAgreement.ttl_s, etag: computeEtag(text) } },
+        };
       } catch (err) {
         return handleToolError(err, 'getAgreement');
       }
