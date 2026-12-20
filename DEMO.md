@@ -69,3 +69,30 @@ Claude calls `trigger-agreement`. Returns the updated agreement state with `last
 - Memory mode resets on Claude Desktop restart; triggers do not persist across sessions.
 - Trigger output is a POC merge of the payload into agreement state. Production APAP wires this through `@accordproject/template-engine` for real logic evaluation.
 - SQLite persistent mode is a Phase 2 item.
+
+## New in v0.3: subscriptions and cache hints
+
+### Subscriptions (live state updates)
+
+The server advertises `resources.subscribe = true` and implements MCP `subscriptions/listen` (SEP-2575, 2026-07-28 RC). A client subscribed to `apap://agreements/{id}` receives `notifications/resources/updated` on every state transition.
+
+Run the scripted demo:
+
+```
+npx tsx demo/subscriptions.ts
+```
+
+Output shows one session subscribing to `apap://agreements/1`, three `trigger-agreement` calls firing from the memory data source, and three matching notifications landing on the subscriber callback. See ADR 0003 for the layering rationale (why MCP-native over a custom `apap_subscribe` tool).
+
+### Cache hints (per-tool TTL + etag)
+
+Read tools emit `_meta.cache_hint: { ttl_s, etag }` on their responses. The write tool emits `_meta.invalidate: [uri]` so caches drop stale entries. Defaults: 300s for `getTemplate`, 60s for `listTemplates`, 30s for `listAgreements`, 10s for `getAgreement`.
+
+Run the scripted demo:
+
+```
+npm run build
+npx tsx demo/cache-hints.ts
+```
+
+Output shows two identical `getTemplate(id=1)` calls producing the same etag (cache hit), a `trigger-agreement` call emitting `invalidate: ['apap://agreements/1', 'apap://agreements']`, and a post-trigger `getAgreement(1)` whose etag has changed.
